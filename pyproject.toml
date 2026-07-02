@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "miniquant"
+version = "0.1.0"
+description = "A tiny derivatives pricing library for learning quant finance"
+requires-python = ">=3.9"
+dependencies = [
+    "numpy",
+    "scipy",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "matplotlib",
+    "pandas",
+]
+
+[tool.setuptools.packages.find]
+include = ["miniquant*"]
