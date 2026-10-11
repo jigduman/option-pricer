@@ -1,53 +1,57 @@
-# miniquant
+# Black–Scholes–Merton Option Pricer
 
-A tiny derivatives pricing library, built from scratch to learn quant finance.
-Closed-form Black-Scholes-Merton pricing and greeks for European options.
+A Python library for pricing European calls and puts and calculating Delta, Gamma, Vega, Theta, and Rho. Built as a quantitative finance learning project.
 
-The design deliberately echoes GS Quant: an **instrument** describes the contract,
-a **market** describes the world, and **pricing functions** are risk measures that
-combine the two.
+[Author profile](https://github.com/jigduman) · [All projects](https://github.com/jigduman/jigduman/blob/main/PROJECTS.md)
 
-## Project layout
+## Features
 
-```
-option-pricer/
-├── pyproject.toml          # project + dependencies
-├── miniquant/
-│   ├── __init__.py         # public API
-│   ├── instruments.py      # EuropeanOption, MarketData
-│   └── pricing.py          # price, delta, gamma, vega, theta, rho
-├── tests/
-│   └── test_pricing.py     # parity, reference value, finite-difference checks
-└── examples/
-    └── demo.py
-```
+- Closed-form Black–Scholes–Merton prices with a continuous dividend yield.
+- Separate `EuropeanOption` and `MarketData` objects.
+- Individual risk measures and a combined `greeks()` interface.
+- Batch pricing from CSV, with example input and output files.
+- Tests for reference prices, put-call parity, and finite-difference sensitivity checks.
 
 ## Setup
 
+Run from the repository root:
+
 ```bash
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"            # editable install + dev tools
+source .venv/bin/activate
+# Windows: .venv\Scripts\activate
+python -m pip install -e ".[dev]"
 ```
 
-## Use it
+## Examples
 
 ```bash
-python examples/demo.py            # see a price and greeks
-pytest                             # run the tests
+python examples/demo.py
+python examples/price_from_file.py
+python -m pytest
 ```
 
 ```python
 from miniquant import EuropeanOption, MarketData, greeks
 
-opt = EuropeanOption("AAPL", strike=200, expiry=0.5, option_type="call")
-mkt = MarketData(spot=200, rate=0.05, vol=0.25)
-print(greeks(opt, mkt))
+option = EuropeanOption("AAPL", strike=200, expiry=0.5, option_type="call")
+market = MarketData(spot=200, rate=0.05, vol=0.25)
+print(greeks(option, market))
 ```
 
-## Next steps
+The batch example reads `examples/options.csv` and writes `examples/options_priced.csv`. Required columns are `underlying`, `option_type`, `spot`, `strike`, `expiry`, and `vol`; `rate` defaults to 0.05 when omitted.
 
-- Implied volatility solver (invert the pricer)
-- Pull real option chains with `yfinance` and compare model vs market
-- Monte Carlo pricer that converges to the closed-form price
-- Plot the volatility smile across strikes
+## Units and assumptions
+
+Expiry is measured in years. Rates, volatility, and dividend yield use decimals. Vega and Rho are reported per 1.00 change; divide by 100 for a one-percentage-point change. Theta is annual; divide by 365 for a calendar-day approximation.
+
+The model applies to European exercise with constant volatility and rates. It does not model American early exercise or discrete dividends. Implied-volatility solving, market-chain comparisons, Monte Carlo pricing, and volatility-smile plots are planned extensions.
+
+## Repository guide
+
+| Path | Purpose |
+| --- | --- |
+| `miniquant/instruments.py` | Contract and market-data objects |
+| `miniquant/pricing.py` | Pricing and Greeks |
+| `examples/` | Single-option and batch-pricing examples |
+| `tests/test_pricing.py` | Calculation checks |
